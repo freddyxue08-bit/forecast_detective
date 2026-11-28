@@ -63,4 +63,13 @@ Task 1.2 details:
 
 - 1.3a ✅ (not committed yet): you fixed both remaining bugs yourself (pass `["daily"]`, `round(..., 1)`); Claude re-applied the readability refactor on top. Output: hottest 2025-06-24 36.0 °C, coldest 2025-03-02 -20.1 °C, rain 817.2 mm.
 
-**Next up (next session):** commit 1.3a (`app/` + PROGRESS.md) and push. Then 1.3b: daylight hours (shortest and longest day, converted from seconds; see `daily_units`).
+- 1.3a committed `41a485d`.
+- 1.3b ✅ `b7e450f` (committed + pushed by Claude at your request): `seconds_to_hours` helper, `daylight_hours` added to the contract. Toronto 8.9–15.4 h, Cairo 10.2–14.1 h (closer to the equator = smaller gap). Learned: helper functions, `git restore` for an accidentally changed fixture, `git add <file>` instead of `git add .`.
+  - Review comments still open: move `seconds_to_hours` above `build_clues`; tidy spacing (`=` spaces, 2 blank lines between functions, the `daylight_hours` dict layout). A formatter (ruff) comes in week 4.
+
+- 1.3c ✅ (not committed yet): `monthly_averages(dates, values)` groups by month with `zip` + a dict of lists, then averages months 1–12 with `range(1, 13)`. Contract key `monthly_avg_high_c`. Toronto [-2.4 … 28.2 … 0.5], Cairo [21.7 … 39.3 … 21.9].
+  - Bugs you hit and understood: `date[5-7]` (= `date[-2]`) vs `date[5:7]`; storing the function instead of calling it (`<function ...>`); a key nested in the wrong dict because of messy formatting; a list shadowing its function's name.
+  - Claude typed the last three fixes after you explained each one correctly (the "why" of shadowing: the list hides the function's name inside the function).
+- `build_clues` contract is now complete: `hottest`, `coldest`, `total_rain_mm`, `daylight_hours`, `monthly_avg_high_c`.
+
+**Next up:** commit 1.3c and push. Then task 1.4: first pytest tests for `build_clues` and the helpers, using the fixtures.
