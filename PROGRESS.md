@@ -72,4 +72,9 @@ Task 1.2 details:
   - Claude typed the last three fixes after you explained each one correctly (the "why" of shadowing: the list hides the function's name inside the function).
 - `build_clues` contract is now complete: `hottest`, `coldest`, `total_rain_mm`, `daylight_hours`, `monthly_avg_high_c`.
 
-**Next up:** commit 1.3c and push. Then task 1.4: first pytest tests for `build_clues` and the helpers, using the fixtures.
+- 1.3c committed `437a663`.
+
+### Task 1.4: First tests (started 2026-11-28)
+- 1.4a ✅ (not committed yet): pytest 9.2.0 installed + in `requirements.txt`; `tests/test_clues.py` has 2 passing tests for `seconds_to_hours` (3600 → 1, 5000 → 1.4). Run with `python -m pytest` (`-v` lists each test).
+  - Learned: `assert`, pytest discovery (`test_*.py` / `test_*`), reading a collection error (`collected 0 items`, `E` lines), `from app.clues import ...`, a "rounds" test must use a value that needs rounding, `assert` without parentheses.
+- 1.4b (next): tests for `build_clues` against the Toronto and Cairo fixtures.
