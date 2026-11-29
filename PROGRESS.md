@@ -82,7 +82,21 @@ Task 1.2 details:
   - Learned: test the *function's output*, not the raw data; contract keys, not API keys; values vs one-item lists.
   - Open: "break it on purpose" (`max` for coldest) still to do. Small nits: split the long line in the daylight test, remove the unused `monthly_averages` import and the copied `# 1 + 2` comments.
 
-### Task 1.5: Distance + direction, test-first (next)
+- 1.4b committed `b3348c4`.
+
+### Task 1.5: Distance + direction, test-first
+- 2026-11-29, 1.5a 🟢: `tests/test_geo.py` written first (saw the red: `No module named 'app.geo'`), then `app/geo.py` `distance_km`. 12 tests pass. Not committed yet.
+  - Learned: TDD red → green → refactor; `pytest.approx` (always name `abs=`, since a bare second arg is `rel`); `sin(x) ** 2`, not `sin ** 2(x)`; test files import the tool + the function under test, not maths helpers.
+  - Refactor step done ✅ `7f60089` (pushed). The refactor first broke it (radians applied twice → London–Paris 6.0 km, i.e. 57× too small); the known-value tests caught it, while the same-point and symmetric tests stayed green. Lesson: you need known-value tests *and* relationship tests.
+- 2026-11-29, 1.5b in progress: tests written (red seen ✅). Claude fixed the mechanical slips at your request (`** 2`, double `% 360`, `DIRECTIONS` constant, 135 → 148) and **restored the four "due" test coordinates**, which had been changed to match the buggy output. Rule: never change a test's expected facts to make code pass.
+  - Concept bugs: you asked twice, so Claude fixed them and explained each line: (1) `bearing_deg` now converts `lat1`, `lat2` and Δλ to radians (`phi1`, `phi2`, `dlon`), with `x`/`y` named like the formula; (2) `compass_direction` uses `round(bearing / 45) % 8`. **21 passed.** Not committed yet.
+  - Re-check in the week 1 quiz: why radians? why `round` and not `//`? why `% 8`?
+- Proposed working agreement (2026-11-29): Claude fixes typos and mechanical slips and says what was fixed; you fix bugs that come from a concept.
+- 1.5b plan: `bearing_deg(lat1, lon1, lat2, lon2)` + `compass_direction(bearing)` → one of N, NE, E, SE, S, SW, W, NW.
+  - Reference values: (0,0)→(10,0) = 0° N; (0,0)→(0,10) = 90° E; (10,0)→(0,0) = 180° S; (0,10)→(0,0) = 270° W; London→Paris ≈ 148.1° SE; Paris→London ≈ 330.0° NW; Toronto→Cairo ≈ 54.7° NE. Edge case: `compass_direction(350)` = "N" (wrap-around), 22 → N, 23 → NE.
+  - Formula: θ = atan2(sin Δλ · cos φ2, cos φ1 · sin φ2 − sin φ1 · cos φ2 · cos Δλ); bearing = (degrees(θ) + 360) % 360.
+
+Earlier notes:
 - 1.5a: `app/geo.py` `distance_km(lat1, lon1, lat2, lon2)` (haversine). Write `tests/test_geo.py` FIRST (red), then the code (green).
 - Reference values: London (51.5074, -0.1278) → Paris (48.8566, 2.3522) ≈ 343.6 km; pole to pole ≈ 20015 km; same point = 0; A→B == B→A.
 - 1.5b: compass direction (N, NE, E, …) from the guess to the answer.
