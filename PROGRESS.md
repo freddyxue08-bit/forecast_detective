@@ -77,4 +77,12 @@ Task 1.2 details:
 ### Task 1.4: First tests (started 2026-11-28)
 - 1.4a ✅ (not committed yet): pytest 9.2.0 installed + in `requirements.txt`; `tests/test_clues.py` has 2 passing tests for `seconds_to_hours` (3600 → 1, 5000 → 1.4). Run with `python -m pytest` (`-v` lists each test).
   - Learned: `assert`, pytest discovery (`test_*.py` / `test_*`), reading a collection error (`collected 0 items`, `E` lines), `from app.clues import ...`, a "rounds" test must use a value that needs rounding, `assert` without parentheses.
-- 1.4b (next): tests for `build_clues` against the Toronto and Cairo fixtures.
+- 1.4a committed `f1240ac`.
+- 1.4b ✅ (not committed yet): 8 tests pass. `load_daily(city)` helper; tests follow prepare → call `build_clues` → check; two relationship tests (Cairo drier; Cairo's daylight gap smaller).
+  - Learned: test the *function's output*, not the raw data; contract keys, not API keys; values vs one-item lists.
+  - Open: "break it on purpose" (`max` for coldest) still to do. Small nits: split the long line in the daylight test, remove the unused `monthly_averages` import and the copied `# 1 + 2` comments.
+
+### Task 1.5: Distance + direction, test-first (next)
+- 1.5a: `app/geo.py` `distance_km(lat1, lon1, lat2, lon2)` (haversine). Write `tests/test_geo.py` FIRST (red), then the code (green).
+- Reference values: London (51.5074, -0.1278) → Paris (48.8566, 2.3522) ≈ 343.6 km; pole to pole ≈ 20015 km; same point = 0; A→B == B→A.
+- 1.5b: compass direction (N, NE, E, …) from the guess to the answer.
