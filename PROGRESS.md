@@ -91,6 +91,14 @@ Task 1.2 details:
 - 2026-11-29, 1.5b in progress: tests written (red seen ✅). Claude fixed the mechanical slips at your request (`** 2`, double `% 360`, `DIRECTIONS` constant, 135 → 148) and **restored the four "due" test coordinates**, which had been changed to match the buggy output. Rule: never change a test's expected facts to make code pass.
   - Concept bugs: you asked twice, so Claude fixed them and explained each line: (1) `bearing_deg` now converts `lat1`, `lat2` and Δλ to radians (`phi1`, `phi2`, `dlon`), with `x`/`y` named like the formula; (2) `compass_direction` uses `round(bearing / 45) % 8`. **21 passed.** Not committed yet.
   - Re-check in the week 1 quiz: why radians? why `round` and not `//`? why `% 8`?
+- 1.5b committed + pushed `34ddf1d`. Task 1.5 ✅.
+
+### Task 1.6: City list (started 2026-11-29)
+- 1.6a: `scripts/build_cities.py` reads `data/city_names.txt` ("City, Country" per line), geocodes each name, and writes `data/cities.csv` (name, country, latitude, longitude, population). Start with 10 names you pick; Claude supplies the rest of the ~150-name list once the script works.
+- 2026-11-29, 1.6a ✅ (not committed yet): Claude wrote `data/city_names.txt` (171 cities, each checked against the API; fixed the country spellings for Amsterdam/Istanbul/Ankara/Kinshasa, removed Hong Kong because it has no country). You wrote `scripts/build_cities.py` (geocode, read_names, write_csv with `csv.DictWriter`). Claude added retries (`try`/`except httpx.TransportError`, `for ... else`) at your request. The full run needed 14 retries, all recovered → `data/cities.csv`: 171 rows, no duplicates, no missing countries, 41 south of the equator.
+  - Learned: reading files line by line, `.strip()`, CSV + `DictWriter`, `.get(key, default)`, `encoding="utf-8"`, opening with `"w"` wipes the file immediately, positional vs keyword arguments, real networks fail, so retry.
+- 1.6b (next): `app/cities.py` `load_cities()` + validation tests (coordinate ranges, no duplicates, enough cities, both hemispheres). Watch out: CSV gives back **strings**, so latitude/longitude need `float()`.
+
 - Proposed working agreement (2026-11-29): Claude fixes typos and mechanical slips and says what was fixed; you fix bugs that come from a concept.
 - 1.5b plan: `bearing_deg(lat1, lon1, lat2, lon2)` + `compass_direction(bearing)` → one of N, NE, E, SE, S, SW, W, NW.
   - Reference values: (0,0)→(10,0) = 0° N; (0,0)→(0,10) = 90° E; (10,0)→(0,0) = 180° S; (0,10)→(0,0) = 270° W; London→Paris ≈ 148.1° SE; Paris→London ≈ 330.0° NW; Toronto→Cairo ≈ 54.7° NE. Edge case: `compass_direction(350)` = "N" (wrap-around), 22 → N, 23 → NE.
