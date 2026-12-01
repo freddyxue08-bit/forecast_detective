@@ -140,7 +140,12 @@ Task 1.2 details:
 ### Task 2.3: Alembic + seeding
 - 2026-12-01, 2.3a ✅ (not committed yet): Alembic 1.20.1; `env.py` imports `Base`, `DATABASE_URL` and `app.models`, sets `target_metadata = Base.metadata` and takes the URL from `.env` (the `alembic.ini` URL stays a placeholder, so no password gets committed). First migration `cb41771b8887` creates cities → puzzles → guesses; `alembic current` = head; `create_tables.py` deleted.
   - Question asked: why does `downgrade()` drop guesses → puzzles → cities, in that order?
-- 2.3b (next): `scripts/seed_cities.py`, which loads `data/cities.csv` into the `cities` table with a session; safe to run twice.
+- 2.3a committed `7ea4e19`.
+- 2026-12-01, 2.3b ✅ (not committed yet): `scripts/seed_cities.py` reuses `load_cities()`, checks by name with `select()`, `session.add(City(**city))`, commits once, prints after the commit. Run 1: Added 171; run 2: Added 0; `count(*)` = 171; Toronto id 1.
+  - Bug on the way: `City(**city)` without `session.add` → said "Added 171" twice and saved nothing. The second run (idempotency check) exposed it. Lesson: check the data actually arrived, not what the script says.
+- **Task 2.3 ✅** (once committed).
+
+**Next up:** 2.4, FastAPI `GET /puzzle/today`, which returns the clues but never the answer.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
