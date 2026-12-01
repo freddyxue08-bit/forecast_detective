@@ -123,7 +123,16 @@ Task 1.2 details:
 
 - 2026-12-01: compose file fixed (Claude fixed the `POSTRES_USER` typo), `.env` filled, container `forecast_detective-db-1` is Up on port 5432 ✅. `.env.example` is still empty.
 
-**Next up:** fill `.env.example`, commit, the `psql` practice + the volume test. Then 2.2 (SQLAlchemy models).
+- Committed + pushed `c5b6430`. ⚠️ `.env.example` was committed with what looks like a real password instead of a placeholder, and it's now public on GitHub. Response: change that password anywhere else it's used, put a placeholder in `.env.example`, give the local DB a new password (`docker compose down -v` + `up -d`, since the DB is empty). Lesson: once a secret is pushed, rotate it; deleting it later doesn't remove it from git history.
+
+- 2026-12-01: secret clean-up ✅ `5027438`: placeholder in `.env.example`, a new local password in `.env` (different from the leaked one), volume recreated with `down -v`. The `forecast` role and database exist. Still for you: change the leaked password anywhere else you used it.
+  - Tip: `.env` was saved with Windows CRLF line endings. Docker copes, but shell scripts don't. In VS Code, click "CRLF" in the bottom-right status bar → "LF" for files in WSL.
+
+- 2026-12-01: `psql` practice ✅ (practice table with Toronto + Cairo), volume test ✅ (data survived `down` → `up`). Gotcha: psql waits silently without a `;` (prompt `forecast-#`).
+  - Mini-quiz: SERIAL PRIMARY KEY 🟡 (missed: SERIAL = the database auto-numbers 1, 2, 3…; PRIMARY KEY = unique + never NULL row id); NOT NULL 🟡 (the insert failed because `name` is NOT NULL and no name was given); `-v` deletes the volume ✅.
+- **Task 2.1 ✅ done.**
+
+**Next up:** 2.2, SQLAlchemy models (`City`, `Puzzle`, `Guess`) connecting Python to Postgres.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
 
