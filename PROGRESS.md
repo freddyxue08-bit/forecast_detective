@@ -135,7 +135,12 @@ Task 1.2 details:
 ### Task 2.2: SQLAlchemy models
 - 2026-12-01, 2.2a ✅ `7400e55` (pushed): SQLAlchemy 2.1.9 + psycopg 3 + python-dotenv; `DATABASE_URL` in `.env` (+ placeholder in `.env.example`); `app/db.py` (engine, SessionLocal, Base); `python -m scripts.check_db` prints PostgreSQL 17.12.
   - Learned: ORM = classes ↔ tables; engine / session / Base; database URL anatomy; `os.environ["NAME"]` fails fast when missing.
-- 2026-12-01, 2.2b ✅ (not committed yet): `app/models.py` creates `cities`, `puzzles`, `guesses` with the right primary keys, foreign keys, unique constraints (`cities.name`, `puzzles.day`) and the `created_at` default. Bugs on the way: the column named `date` shadowed the `date` type (renamed to `day`); `relationship()` missing; `Guess` FK pointed at the wrong table and had a copied `clues` column. Open: drop the `practice` table, spacing nits, answer "what must the API not send?".
+- 2026-12-01, 2.2b ✅ (not committed yet): `app/models.py` creates `cities`, `puzzles`, `guesses` with the right primary keys, foreign keys, unique constraints (`cities.name`, `puzzles.day`) and the `created_at` default. Bugs on the way: the column named `date` shadowed the `date` type (renamed to `day`); `relationship()` missing; `Guess` FK pointed at the wrong table and had a copied `clues` column. Committed + pushed `3c31c16`, `practice` table dropped. **Task 2.2 ✅.** Open: spacing nits (leave them for the ruff formatter in week 4), answer "what must the API not send?".
+
+### Task 2.3: Alembic + seeding
+- 2026-12-01, 2.3a ✅ (not committed yet): Alembic 1.20.1; `env.py` imports `Base`, `DATABASE_URL` and `app.models`, sets `target_metadata = Base.metadata` and takes the URL from `.env` (the `alembic.ini` URL stays a placeholder, so no password gets committed). First migration `cb41771b8887` creates cities → puzzles → guesses; `alembic current` = head; `create_tables.py` deleted.
+  - Question asked: why does `downgrade()` drop guesses → puzzles → cities, in that order?
+- 2.3b (next): `scripts/seed_cities.py`, which loads `data/cities.csv` into the `cities` table with a session; safe to run twice.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
