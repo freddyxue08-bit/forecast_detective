@@ -102,7 +102,13 @@ Task 1.2 details:
   - Learned: CSV gives back strings; DictReader rows are dicts (`row["name"]`, not `row[0]`); a set for duplicates; pytest ignores return values, so only `assert` can fail a test; call the function (`load_cities()`), don't reference it.
   - Leftovers to fix in the PR review: create `north`/`south`/`toronto` before their loops (otherwise `UnboundLocalError` instead of a clean failure); split the long dict line in `load_cities`; call `load_cities()` once per test.
 
-### Task 1.7: First PR + week 1 quiz (next)
+- 1.6b committed `81864ca`.
+
+### Task 1.7: First PR + week 1 quiz
+- 2026-11-30: PR #1 opened (`week-1-engine` → `main`), https://github.com/freddyxue08-bit/forecast_detective/pull/1. Description: what / why / how tested (Claude polished the wording; facts fixed: great-circle distance, bearing ≠ haversine).
+- Review given in chat. Blocking: (1) initialize `north`/`south`/`toronto` in test_cities; (2) explore_weather.py overwrites fixtures on every run; (3) build_cities `geocode` crashes with an unclear `KeyError: 'results'` when a name isn't found. Should-fix: long lines (cities.py:8, clues.py:15, test_clues.py:40), copied hint comments, call `load_cities()` once per test. Open question: `monthly_averages` with a missing month.
+- Then: push the fixes → PR updates → week 1 quiz → merge.
+- Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
 
 - Proposed working agreement (2026-11-29): Claude fixes typos and mechanical slips and says what was fixed; you fix bugs that come from a concept.

@@ -22,17 +22,20 @@ def test_no_duplicate_names():
     assert len(set(names))==len(load_cities())
 
 def test_cities_in_both_hemispheres():
+    north=False
+    south=False
     for city in load_cities():
         if city["latitude"]>0:
-            north=1
+            north=True
         elif city["latitude"]<0:
-            south=1
-    assert north is not None
-    assert south is not None
+            south=True
+    assert north
+    assert south
 
 
 
 def test_toronto_is_in_the_list():
+    toronto=None
     for city in load_cities():
         if city["name"]=="Toronto":
             toronto=city

@@ -1,6 +1,8 @@
 import httpx
 import json
+import os
 CITY="Cairo"
+
 response = httpx.get(
     "https://geocoding-api.open-meteo.com/v1/search",
     params={
@@ -33,5 +35,9 @@ i= weather["daily"]["temperature_2m_max"].index(hottest)
 print(f"Hottest day: {weather["daily"]["time"][i]} ({hottest}°C)")
 precipitation=sum(weather["daily"]["precipitation_sum"])
 print(f"Total rain: {round(precipitation,1)} mm")
-with open(f"tests/fixtures/{CITY.lower()}_2025.json", "w") as f:
-    json.dump(weather, f, indent=2)
+path=f"tests/fixtures/{CITY.lower()}_2025.json"
+if os.path.exists(path):
+    print(f"{path} already exists, not overwriting")
+else:
+    with open(f"tests/fixtures/{CITY.lower()}_2025.json", "w") as f:
+        json.dump(weather, f, indent=2)
