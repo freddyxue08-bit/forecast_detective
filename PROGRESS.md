@@ -21,14 +21,102 @@ Tracker kept by Claude (the learning coach). You write the code; this file recor
 
 ## Log
 
-### 2026-11-24: Task 1.1 (in progress)
+### 2026-11-24: Task 1.1 ✅ DONE
+- `main` and `week-1-engine` pushed to GitHub (freddyxue08-bit/forecast_detective), both at `063c6f3`.
+- Learned along the way: VS Code "New File" uses the selected folder; `.gitignore` patterns and `#` comments; `pip freeze >`; `>` vs `>>`; `git branch -m old new` vs renaming the current branch; remotes and `push -u`.
+- Claude wrote: README polish, final `.gitignore` (explained line by line), the push commands (explained).
+
+Task 1.1 details:
 - Done: folder `~/forecast_detective` and venv created and activated.
 - Found in review: `README.md` was created *inside* `.venv/` instead of the project root. The `.gitignore` you pasted is the one Python creates automatically inside `.venv/`. There is no root `.gitignore` yet.
 - Learned: what `.gitignore` is for (rebuildable files, generated files, secrets, editor clutter). First attempt contained the explanation text instead of patterns; `#` comments are the fix.
 - README: finished (Claude did the wording/formatting polish at your request; it's docs, not code).
 - `.gitignore`: v3 had inline comments (`.venv #...`), which Git reads as part of the pattern, so nothing matched. Claude wrote the final version at your request and explained each line. Key lessons: `#` is a comment only at the start of a line; a trailing `/` means folder; `.env` holds secrets.
-- Still to do: `httpx` + `requirements.txt`, `git init`, check `git status`, commit, push, branch `week-1-engine`.
+- Done: `httpx` installed, `requirements.txt` via `pip freeze` (learned: dependencies), git init, first commit `063c6f3` (only the 4 right files tracked, so `.gitignore` works ✓), branch `week-1-engine` ✓.
+- Still to do: rename `master` → `main`, create GitHub repo, add remote, push both branches.
 - Update: README moved to the root ✓. Root `.gitignore` created but **empty (0 bytes)**, probably not saved yet.
 - Still to do: write your own root `.gitignore`, install `httpx` + `requirements.txt`, `git init`, commit, push to GitHub, create branch `week-1-engine`.
 
-**Next up:** finish 1.1, then 1.2 (explore the Open-Meteo API).
+### Task 1.2: Explore Open-Meteo ✅ DONE 2026-11-27 (commit `5492226`, pushed)
+- Fixtures: `toronto_2025.json` (max 36.0 °C, 817.2 mm rain) and `cairo_2025.json` (max 43.9 °C, 8.8 mm rain), 365 days each, no gaps.
+- Habit to watch: commit messages must describe that commit (`e4f1a2d` reused an old message).
+- Mini-quiz asked: why fixtures? why `params=`? what the empty-200 response teaches.
+
+Task 1.2 details:
+- Goal: `scripts/explore_weather.py` geocodes a city, fetches a year of daily weather, prints a summary, and saves raw JSON to `tests/fixtures/`.
+- 2026-11-26, step 1 ✅: geocoding works and prints `Toronto, Canada: 43.70643, -79.39864`.
+  - Learned: reading API docs (endpoint / params / response shape / errors), nested access (dict key → list index → dict key), storing results in variables, dict keys vs list positions, f-strings.
+  - Watch-outs: run the code before asking for a check; key typos (`lattitude`); quotes around strings.
+- 2026-11-26, step 2 ✅: chained request fetches 2025 daily weather and prints 5 daily keys + `365`.
+  - Learned: parallel lists, reading tracebacks (last line + your file's line), the crash line isn't always the cause line, 400 errors show the built URL, `%2C` = comma, multi-line params dicts.
+  - Claude laid out both params dicts with blanks at your request; you filled them.
+- 2026-11-27, step 3 (almost): hottest day + total rain printed (Toronto: 2025-06-24, 36.0 °C; 817.2 mm); `CITY` constant; `tests/fixtures/toronto_2025.json` saved (lowercase). Left: second city fixture, commit + push.
+  - Learned: `max` / `.index` / `sum` / `round`, `with open(..., "w")` + `json.dump`, constants in CAPS, lowercase filenames (Linux is case-sensitive), `+` = space in URLs.
+
+- Mini-quiz result: 1.5/3. Fixtures = fast, offline, repeatable tests; `params=` = readable + safe URL encoding; a 200 status doesn't prove the content is right, so validate it. Re-ask at the end of week 1.
+
+### Task 1.3: `build_clues()` (started 2026-11-27)
+- Parts: 1.3a hottest/coldest/total rain · 1.3b daylight hours · 1.3c monthly average highs.
+- Contract: `{"hottest": {"date", "temp_c"}, "coldest": {"date", "temp_c"}, "total_rain_mm"}` (1.3b/c will add more keys).
+- 2026-11-27: you wrote the logic (max/min/.index/sum, all correct) after a first attempt with C-style `{}` braces. Learned: Python functions use `:` + indentation, parameters are plain names, functions only use their own input, importing a script runs it, read tracebacks bottom-up.
+- Claude did the readability refactor at your request: variables first, then `return {...}`; `response` renamed to `weather`; `print` moved out of the `with` block. This also removed the broken placeholder dict (it was a set, not a dict).
+
+- 1.3a ✅ (not committed yet): you fixed both remaining bugs yourself (pass `["daily"]`, `round(..., 1)`); Claude re-applied the readability refactor on top. Output: hottest 2025-06-24 36.0 °C, coldest 2025-03-02 -20.1 °C, rain 817.2 mm.
+
+- 1.3a committed `41a485d`.
+- 1.3b ✅ `b7e450f` (committed + pushed by Claude at your request): `seconds_to_hours` helper, `daylight_hours` added to the contract. Toronto 8.9–15.4 h, Cairo 10.2–14.1 h (closer to the equator = smaller gap). Learned: helper functions, `git restore` for an accidentally changed fixture, `git add <file>` instead of `git add .`.
+  - Review comments still open: move `seconds_to_hours` above `build_clues`; tidy spacing (`=` spaces, 2 blank lines between functions, the `daylight_hours` dict layout). A formatter (ruff) comes in week 4.
+
+- 1.3c ✅ (not committed yet): `monthly_averages(dates, values)` groups by month with `zip` + a dict of lists, then averages months 1–12 with `range(1, 13)`. Contract key `monthly_avg_high_c`. Toronto [-2.4 … 28.2 … 0.5], Cairo [21.7 … 39.3 … 21.9].
+  - Bugs you hit and understood: `date[5-7]` (= `date[-2]`) vs `date[5:7]`; storing the function instead of calling it (`<function ...>`); a key nested in the wrong dict because of messy formatting; a list shadowing its function's name.
+  - Claude typed the last three fixes after you explained each one correctly (the "why" of shadowing: the list hides the function's name inside the function).
+- `build_clues` contract is now complete: `hottest`, `coldest`, `total_rain_mm`, `daylight_hours`, `monthly_avg_high_c`.
+
+- 1.3c committed `437a663`.
+
+### Task 1.4: First tests (started 2026-11-28)
+- 1.4a ✅ (not committed yet): pytest 9.2.0 installed + in `requirements.txt`; `tests/test_clues.py` has 2 passing tests for `seconds_to_hours` (3600 → 1, 5000 → 1.4). Run with `python -m pytest` (`-v` lists each test).
+  - Learned: `assert`, pytest discovery (`test_*.py` / `test_*`), reading a collection error (`collected 0 items`, `E` lines), `from app.clues import ...`, a "rounds" test must use a value that needs rounding, `assert` without parentheses.
+- 1.4a committed `f1240ac`.
+- 1.4b ✅ (not committed yet): 8 tests pass. `load_daily(city)` helper; tests follow prepare → call `build_clues` → check; two relationship tests (Cairo drier; Cairo's daylight gap smaller).
+  - Learned: test the *function's output*, not the raw data; contract keys, not API keys; values vs one-item lists.
+  - Open: "break it on purpose" (`max` for coldest) still to do. Small nits: split the long line in the daylight test, remove the unused `monthly_averages` import and the copied `# 1 + 2` comments.
+
+- 1.4b committed `b3348c4`.
+
+### Task 1.5: Distance + direction, test-first
+- 2026-11-29, 1.5a 🟢: `tests/test_geo.py` written first (saw the red: `No module named 'app.geo'`), then `app/geo.py` `distance_km`. 12 tests pass. Not committed yet.
+  - Learned: TDD red → green → refactor; `pytest.approx` (always name `abs=`, since a bare second arg is `rel`); `sin(x) ** 2`, not `sin ** 2(x)`; test files import the tool + the function under test, not maths helpers.
+  - Refactor step done ✅ `7f60089` (pushed). The refactor first broke it (radians applied twice → London–Paris 6.0 km, i.e. 57× too small); the known-value tests caught it, while the same-point and symmetric tests stayed green. Lesson: you need known-value tests *and* relationship tests.
+- 2026-11-29, 1.5b in progress: tests written (red seen ✅). Claude fixed the mechanical slips at your request (`** 2`, double `% 360`, `DIRECTIONS` constant, 135 → 148) and **restored the four "due" test coordinates**, which had been changed to match the buggy output. Rule: never change a test's expected facts to make code pass.
+  - Concept bugs: you asked twice, so Claude fixed them and explained each line: (1) `bearing_deg` now converts `lat1`, `lat2` and Δλ to radians (`phi1`, `phi2`, `dlon`), with `x`/`y` named like the formula; (2) `compass_direction` uses `round(bearing / 45) % 8`. **21 passed.** Not committed yet.
+  - Re-check in the week 1 quiz: why radians? why `round` and not `//`? why `% 8`?
+- 1.5b committed + pushed `34ddf1d`. Task 1.5 ✅.
+
+### Task 1.6: City list (started 2026-11-29)
+- 1.6a: `scripts/build_cities.py` reads `data/city_names.txt` ("City, Country" per line), geocodes each name, and writes `data/cities.csv` (name, country, latitude, longitude, population). Start with 10 names you pick; Claude supplies the rest of the ~150-name list once the script works.
+- 2026-11-29, 1.6a ✅ (not committed yet): Claude wrote `data/city_names.txt` (171 cities, each checked against the API; fixed the country spellings for Amsterdam/Istanbul/Ankara/Kinshasa, removed Hong Kong because it has no country). You wrote `scripts/build_cities.py` (geocode, read_names, write_csv with `csv.DictWriter`). Claude added retries (`try`/`except httpx.TransportError`, `for ... else`) at your request. The full run needed 14 retries, all recovered → `data/cities.csv`: 171 rows, no duplicates, no missing countries, 41 south of the equator.
+  - Learned: reading files line by line, `.strip()`, CSV + `DictWriter`, `.get(key, default)`, `encoding="utf-8"`, opening with `"w"` wipes the file immediately, positional vs keyword arguments, real networks fail, so retry.
+- 1.6a committed `f9d3a56`.
+- 2026-11-30, 1.6b ✅ 28 tests pass (not committed yet): `load_cities(path)` with `csv.DictReader` + `float`/`int` conversion; 7 data-validation tests.
+  - Learned: CSV gives back strings; DictReader rows are dicts (`row["name"]`, not `row[0]`); a set for duplicates; pytest ignores return values, so only `assert` can fail a test; call the function (`load_cities()`), don't reference it.
+  - Leftovers to fix in the PR review: create `north`/`south`/`toronto` before their loops (otherwise `UnboundLocalError` instead of a clean failure); split the long dict line in `load_cities`; call `load_cities()` once per test.
+
+- 1.6b committed `81864ca`.
+
+### Task 1.7: First PR + week 1 quiz
+- 2026-11-30: PR #1 opened (`week-1-engine` → `main`), https://github.com/freddyxue08-bit/forecast_detective/pull/1. Description: what / why / how tested (Claude polished the wording; facts fixed: great-circle distance, bearing ≠ haversine).
+- Review given in chat. Blocking: (1) initialize `north`/`south`/`toronto` in test_cities; (2) explore_weather.py overwrites fixtures on every run; (3) build_cities `geocode` crashes with an unclear `KeyError: 'results'` when a name isn't found. Should-fix: long lines (cities.py:8, clues.py:15, test_clues.py:40), copied hint comments, call `load_cities()` once per test. Open question: `monthly_averages` with a missing month.
+- Then: push the fixes → PR updates → week 1 quiz → merge.
+- Original plan:
+- Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
+
+- Proposed working agreement (2026-11-29): Claude fixes typos and mechanical slips and says what was fixed; you fix bugs that come from a concept.
+- 1.5b plan: `bearing_deg(lat1, lon1, lat2, lon2)` + `compass_direction(bearing)` → one of N, NE, E, SE, S, SW, W, NW.
+  - Reference values: (0,0)→(10,0) = 0° N; (0,0)→(0,10) = 90° E; (10,0)→(0,0) = 180° S; (0,10)→(0,0) = 270° W; London→Paris ≈ 148.1° SE; Paris→London ≈ 330.0° NW; Toronto→Cairo ≈ 54.7° NE. Edge case: `compass_direction(350)` = "N" (wrap-around), 22 → N, 23 → NE.
+  - Formula: θ = atan2(sin Δλ · cos φ2, cos φ1 · sin φ2 − sin φ1 · cos φ2 · cos Δλ); bearing = (degrees(θ) + 360) % 360.
+
+Earlier notes:
+- 1.5a: `app/geo.py` `distance_km(lat1, lon1, lat2, lon2)` (haversine). Write `tests/test_geo.py` FIRST (red), then the code (green).
+- Reference values: London (51.5074, -0.1278) → Paris (48.8566, 2.3522) ≈ 343.6 km; pole to pole ≈ 20015 km; same point = 0; A→B == B→A.
+- 1.5b: compass direction (N, NE, E, …) from the guess to the answer.
