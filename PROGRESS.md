@@ -107,7 +107,23 @@ Task 1.2 details:
 ### Task 1.7: First PR + week 1 quiz
 - 2026-11-30: PR #1 opened (`week-1-engine` → `main`), https://github.com/freddyxue08-bit/forecast_detective/pull/1. Description: what / why / how tested (Claude polished the wording; facts fixed: great-circle distance, bearing ≠ haversine).
 - Review given in chat. Blocking: (1) initialize `north`/`south`/`toronto` in test_cities; (2) explore_weather.py overwrites fixtures on every run; (3) build_cities `geocode` crashes with an unclear `KeyError: 'results'` when a name isn't found. Should-fix: long lines (cities.py:8, clues.py:15, test_clues.py:40), copied hint comments, call `load_cities()` once per test. Open question: `monthly_averages` with a missing month.
-- Then: push the fixes → PR updates → week 1 quiz → merge.
+- Review fixes pushed: `5a21186` (safe test asserts, fixtures protected with `os.path.exists`) and `2c7c641` (geocode checks `"results"` before indexing). A first version checked `"name"` and rejected every city; caught by testing the happy path. Lesson: test both the error path and the happy path; a check must come before the line that would crash.
+- Week 1 quiz asked (2026-11-30): pure functions & testing; haversine vs a straight line; retries and catching only `TransportError`. Bonus re-ask: why fixtures.
+- Quiz result: about 2/3. Q2 (haversine) ✅. Q1 (pure function) answered with the fixtures reason; the missing part is testability (same input → same output, call it directly with data, no setup) and reuse (tests, scripts, and the API in week 2). Q3 (retries) ✅ for "why retry"; missing "only catch `TransportError`" because retrying bugs or bad input never helps and would hide real errors. Re-ask Q1 and Q3 at the end of week 2.
+- Then: merge the PR into `main` on GitHub, then `git checkout main` + `git pull`.
+
+- ✅ PR #1 merged into `main` (`838ba23`). **Week 1 done.**
+
+## Week 2: API + database (branch `week-2-api`)
+### Task 2.1: PostgreSQL in Docker (started 2026-11-30)
+- Setup: Docker Desktop is installed on Windows, but the `docker` command isn't available in WSL yet. Turn on Docker Desktop → Settings → Resources → WSL integration → Ubuntu.
+- Goal: `docker-compose.yml` with a `postgres:17` service, credentials from `.env` (gitignored) + a committed `.env.example`, a named volume for the data. Connect with `psql`, create/insert/select/drop a practice table.
+
+- 2026-11-30: on `week-2-api` ✅, Docker works in WSL (29.5.3) ✅, `.env` is ignored by git ✅. First `docker-compose.yml` draft: service still named `cache`, only the password variable, port `"5432-5432"` (a range, so a random host port, not `5432:5432`), anonymous volume instead of a named one. `.env` and `.env.example` are still empty.
+
+- 2026-12-01: compose file fixed (Claude fixed the `POSTRES_USER` typo), `.env` filled, container `forecast_detective-db-1` is Up on port 5432 ✅. `.env.example` is still empty.
+
+**Next up:** fill `.env.example`, commit, the `psql` practice + the volume test. Then 2.2 (SQLAlchemy models).
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
 
