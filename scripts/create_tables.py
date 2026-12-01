@@ -1,0 +1,5 @@
+from app.db import Base, engine
+import app.models 
+
+Base.metadata.create_all(engine)
+print("Tables created")

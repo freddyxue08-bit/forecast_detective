@@ -132,7 +132,11 @@ Task 1.2 details:
   - Mini-quiz: SERIAL PRIMARY KEY 🟡 (missed: SERIAL = the database auto-numbers 1, 2, 3…; PRIMARY KEY = unique + never NULL row id); NOT NULL 🟡 (the insert failed because `name` is NOT NULL and no name was given); `-v` deletes the volume ✅.
 - **Task 2.1 ✅ done.**
 
-**Next up:** 2.2, SQLAlchemy models (`City`, `Puzzle`, `Guess`) connecting Python to Postgres.
+### Task 2.2: SQLAlchemy models
+- 2026-12-01, 2.2a ✅ `7400e55` (pushed): SQLAlchemy 2.1.9 + psycopg 3 + python-dotenv; `DATABASE_URL` in `.env` (+ placeholder in `.env.example`); `app/db.py` (engine, SessionLocal, Base); `python -m scripts.check_db` prints PostgreSQL 17.12.
+  - Learned: ORM = classes ↔ tables; engine / session / Base; database URL anatomy; `os.environ["NAME"]` fails fast when missing.
+- 2026-12-01, 2.2b ✅ (not committed yet): `app/models.py` creates `cities`, `puzzles`, `guesses` with the right primary keys, foreign keys, unique constraints (`cities.name`, `puzzles.day`) and the `created_at` default. Bugs on the way: the column named `date` shadowed the `date` type (renamed to `day`); `relationship()` missing; `Guess` FK pointed at the wrong table and had a copied `clues` column. Open: drop the `practice` table, spacing nits, answer "what must the API not send?".
+- 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
 
