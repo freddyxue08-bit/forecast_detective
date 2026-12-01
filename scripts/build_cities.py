@@ -23,11 +23,10 @@ def geocode(query):
     else:
         raise RuntimeError(f"Could not reach the geocoding API for {query!r} after 3 tries")
 
-    response.raise_for_status()
-    result = response.json()
-    if "name" not in result:
-            raise ValueError(f"No repositories found for {query!r}")
-    result=result["results"][0]
+    data = response.json()
+    if "results" not in data:
+        raise ValueError(f"No city found for {query!r}")
+    result = data["results"][0]
     
     return {
         "name": result["name"],
