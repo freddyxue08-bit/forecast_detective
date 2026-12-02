@@ -149,7 +149,16 @@ Task 1.2 details:
 
 ### Task 2.4: `GET /puzzle/today`
 - 2026-12-01, 2.4a ✅ (not committed yet): `fastapi[standard]` 0.165 installed; `app/main.py` with `GET /health` → `{"status": "ok"}`; `/docs` works. Nit: put the decorator directly above the `def` (no blank line in between).
-- 2.4b (next): `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
+- 2.4a committed `0d74803`.
+- 2026-12-01, 2.4b in progress. Step 1 `scripts/make_dev_puzzle.py` drafted but not working yet: (a) line 15 builds a `select(...)` but never runs it, so wrap it in `session.scalar(...)`; (b) line 16 calls `load_cities("Toronto")` but should use the `load_daily("toronto")` defined above it (lowercase, matching the filename); (c) add the "puzzle for today already exists → print + skip" check; (d) print a message after the commit. Update 2: `get_db` ✅, endpoint structure ✅; line 18 compares `Puzzle.day == Puzzle` (should be today's date). `make_dev_puzzle.py` still not working (parentheses around `select`, "toronto" vs "Toronto", `load_cities` instead of `build_clues(load_daily(...))`, no skip check); a fill-in skeleton was given in chat.
+- Update 1: `app/schemas.py` `PuzzleOut` ✅ (day + clues, `from_attributes`). `get_db` not in `db.py` yet. `app/main.py` has two loose lines at the bottom (`Session= Depends(get_gb)`, `select(Puzzle)`) that crash the import (`NameError: Depends`); replace them with the endpoint skeleton from the 2026-12-01 chat.
+- 2026-12-02, 2.4b ✅ (not committed yet): `GET /puzzle/today` live, returning `{"day": "2026-12-02", "clues": {...}}` with no city name and no `city_id`. Dev puzzle id 1 = Toronto.
+  - Bugs on the way: `select(Puzzle)` instead of `select(City)` → `None`; `Puzzle.day == Puzzle` / `date.day` instead of `date.today()` (a quiet 404, then the `[parameters:]` line in the error showed the value actually sent); a dev server suspended with Ctrl+Z (state `T`) held port 8000, and `kill -9` was needed because a suspended process ignores a normal kill.
+- Task 2.4 ✅ once committed.
+
+### Task 2.5: `POST /puzzle/today/guess` (next)
+- Request body `GuessIn {city: str}`, response `GuessOut {city, distance_km, direction, correct}`; reuse `distance_km` / `bearing_deg` / `compass_direction`; store a `Guess` row; 404 for an unknown city. The 6-guess limit moves to week 3 (it needs users).
+- 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.

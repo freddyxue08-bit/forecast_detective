@@ -13,3 +13,7 @@ SessionLocal = sessionmaker(bind=engine)          # sessions that use the engine
 
 class Base(DeclarativeBase):
     pass
+
+def get_db():
+    with SessionLocal() as session:
+        yield session
