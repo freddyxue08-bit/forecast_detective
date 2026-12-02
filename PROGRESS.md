@@ -145,7 +145,11 @@ Task 1.2 details:
   - Bug on the way: `City(**city)` without `session.add` → said "Added 171" twice and saved nothing. The second run (idempotency check) exposed it. Lesson: check the data actually arrived, not what the script says.
 - **Task 2.3 ✅** (once committed).
 
-**Next up:** 2.4, FastAPI `GET /puzzle/today`, which returns the clues but never the answer.
+- 2.3b committed `c5ffd9f`. Task 2.3 ✅.
+
+### Task 2.4: `GET /puzzle/today`
+- 2026-12-01, 2.4a ✅ (not committed yet): `fastapi[standard]` 0.165 installed; `app/main.py` with `GET /health` → `{"status": "ok"}`; `/docs` works. Nit: put the decorator directly above the `def` (no blank line in between).
+- 2.4b (next): `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
 - Commit 1.6b, open a PR `week-1-engine` → `main` with a good description (what / why / how tested), get a senior-style review, fix the review comments on the branch, answer the week 1 quiz, merge.
