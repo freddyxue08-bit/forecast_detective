@@ -156,8 +156,15 @@ Task 1.2 details:
   - Bugs on the way: `select(Puzzle)` instead of `select(City)` → `None`; `Puzzle.day == Puzzle` / `date.day` instead of `date.today()` (a quiet 404, then the `[parameters:]` line in the error showed the value actually sent); a dev server suspended with Ctrl+Z (state `T`) held port 8000, and `kill -9` was needed because a suspended process ignores a normal kill.
 - Task 2.4 ✅ once committed.
 
-### Task 2.5: `POST /puzzle/today/guess` (next)
+- 2.4 committed `8ab2af6`.
+
+### Task 2.5: `POST /puzzle/today/guess` ✅ `232db72`
+- 2026-12-02: Cairo → 9205.8 km NW, correct false; Toronto → correct true; Atlantis → 404; wrong body → 422 (automatic). Guesses are stored with the right `puzzle_id` and `city_id`.
+  - Bugs on the way: copying the pets example too literally; `obj["field"]` vs `obj.field` (objects use dots); `puzzle_id=guessed.id`, caught by the foreign key (Cairo → 500); `correct` compared with itself (always True); then city id vs puzzle id, right only by coincidence (both 1). Lesson: tests with one data point can pass by coincidence, so 2.6 needs a puzzle whose answer isn't city #1.
+  - Open design question: a correct guess returns direction "N" (distance 0 has no direction).
+- 2.5 plan was:
 - Request body `GuessIn {city: str}`, response `GuessOut {city, distance_km, direction, correct}`; reuse `distance_km` / `bearing_deg` / `compass_direction`; store a `Guess` row; 404 for an unknown city. The 6-guess limit moves to week 3 (it needs users).
+**Next up:** 2.6, API tests with a separate test database (FastAPI `TestClient`, pytest fixtures, overriding `get_db`).
 - 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
