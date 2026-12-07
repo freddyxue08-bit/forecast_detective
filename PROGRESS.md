@@ -164,7 +164,13 @@ Task 1.2 details:
   - Open design question: a correct guess returns direction "N" (distance 0 has no direction).
 - 2.5 plan was:
 - Request body `GuessIn {city: str}`, response `GuessOut {city, distance_km, direction, correct}`; reuse `distance_km` / `bearing_deg` / `compass_direction`; store a `Guess` row; 404 for an unknown city. The 6-guess limit moves to week 3 (it needs users).
-**Next up:** 2.6, API tests with a separate test database (FastAPI `TestClient`, pytest fixtures, overriding `get_db`).
+### Task 2.6: API tests
+- 2026-12-03, 2.6a ✅ `cdbb0c6` (pushed): `forecast_test` database + `TEST_DATABASE_URL`; `tests/conftest.py` with a `db` fixture (create_all → yield session → drop_all) and a `client` fixture (`app.dependency_overrides[get_db] = lambda: db`); `tests/test_api.py` with `test_health` + `test_today_puzzle_404_when_none`. **30 passed**, dev DB untouched (2 puzzles, 171 cities, 0 guesses), no tables left in `forecast_test`.
+  - Learned: fixtures + `yield` (setup/cleanup), `conftest.py`, dependency overrides, `lambda`, `TestClient` takes endpoint paths, "is the code wrong or the test wrong?".
+  - Claude fixed a shadowing bug in its own conftest skeleton (`import app.models` replaced the FastAPI `app` → `from app import models`).
+- 2026-12-06, 2.6b part 1 ✅ (not committed yet): `puzzle_today` fixture (Toronto, Cairo, Lima → the answer Lima is id 3, fake clues) + `test_today_puzzle_hides_the_answer` (200, clues match, no `city_id`, no "Lima" anywhere). **31 passed.** Re-explained what a fixture is ("prep work a test asks for by name"). Fixed on the way: `lima.city_id` → `lima.id`; `client.get(fixture)` → `client.get("/puzzle/today")`.
+- 2.6b part 2 (next): POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
+- 2.6b plan: a fixture that adds a few cities + today's puzzle whose answer is NOT city id 1; tests: GET returns clues without the answer; POST wrong guess (distance/direction/correct false); POST correct guess; unknown city → 404; bad body → 422; the guess is saved in the DB.
 - 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.
 - Original plan:
