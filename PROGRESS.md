@@ -173,7 +173,14 @@ Task 1.2 details:
   - Learned: `client.post(url, json=...)`, reading the DB inside a test, a 404 test can pass for the wrong reason (wrong URL) unless you check the detail. Nits: rename `test_unkown_city`, `is False` instead of `== False`.
   - Open question: which test catches the old "city id vs puzzle id" bug?
 
-**Next up:** 2.7, automatic daily puzzle generation (pick a city, fetch its weather, `build_clues`, store it; mock the weather API in tests).
+- 2.6 committed + pushed `ecd0e29` (both nits fixed). **Task 2.6 ✅.**
+
+### Task 2.7: Automatic daily puzzles
+- 2026-12-08, 2.7a ✅ (not committed yet): `app/puzzles.py` `pick_city_for_day(cities, day)` = `cities[day.toordinal() % len(cities)]`, written test-first (3 tests). **40 passed.**
+  - Fixed on the way: a test that did the calculation itself and compared it with itself (can't fail) → call the function and compare results; C-style parameters (`arr cities[]`); ignoring the `day` parameter in favour of `date.today()` (untestable).
+  - Open think question: what pattern would players notice with `% len(cities)` over CSV order? (Consecutive days walk the list: same region several days in a row, predictable, repeats every 171 days.)
+- 2.7b: `fetch_daily_weather(lat, lon)` (Open-Meteo archive, last full year, with retries).
+- 2.7c: `get_or_create_puzzle(db, day, fetch_weather=...)`, which creates the day's puzzle on first request; the endpoint uses it; tests pass a fake `fetch_weather` (mocking) so they stay offline.
 - 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
 - 2.6b plan: a fixture that adds a few cities + today's puzzle whose answer is NOT city id 1; tests: GET returns clues without the answer; POST wrong guess (distance/direction/correct false); POST correct guess; unknown city → 404; bad body → 422; the guess is saved in the DB.
 - 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
