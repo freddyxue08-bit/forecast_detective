@@ -169,7 +169,12 @@ Task 1.2 details:
   - Learned: fixtures + `yield` (setup/cleanup), `conftest.py`, dependency overrides, `lambda`, `TestClient` takes endpoint paths, "is the code wrong or the test wrong?".
   - Claude fixed a shadowing bug in its own conftest skeleton (`import app.models` replaced the FastAPI `app` → `from app import models`).
 - 2026-12-06, 2.6b part 1 ✅ (not committed yet): `puzzle_today` fixture (Toronto, Cairo, Lima → the answer Lima is id 3, fake clues) + `test_today_puzzle_hides_the_answer` (200, clues match, no `city_id`, no "Lima" anywhere). **31 passed.** Re-explained what a fixture is ("prep work a test asks for by name"). Fixed on the way: `lima.city_id` → `lima.id`; `client.get(fixture)` → `client.get("/puzzle/today")`.
-- 2.6b part 2 (next): POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
+- 2026-12-07, 2.6b part 2 ✅ (not committed yet): 6 POST tests (wrong guess Toronto → 6203.7 km S, correct false; correct guess Lima; unknown city 404 with detail; bad body 422; guess saved in the DB via `db.scalars(select(Guess)).all()`; no puzzle → 404 with a specific detail). **37 passed. Task 2.6 ✅** once committed.
+  - Learned: `client.post(url, json=...)`, reading the DB inside a test, a 404 test can pass for the wrong reason (wrong URL) unless you check the detail. Nits: rename `test_unkown_city`, `is False` instead of `== False`.
+  - Open question: which test catches the old "city id vs puzzle id" bug?
+
+**Next up:** 2.7, automatic daily puzzle generation (pick a city, fetch its weather, `build_clues`, store it; mock the weather API in tests).
+- 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
 - 2.6b plan: a fixture that adds a few cities + today's puzzle whose answer is NOT city id 1; tests: GET returns clues without the answer; POST wrong guess (distance/direction/correct false); POST correct guess; unknown city → 404; bad body → 422; the guess is saved in the DB.
 - 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
 - 2.2b plan was: `City`, `Puzzle` (date unique, FK to the answer city, clues as JSON), `Guess` (FK to puzzle + guessed city, distance, direction, created_at); create the tables with `Base.metadata.create_all` (temporary, Alembic replaces it in 2.3); inspect with `\d` in psql.

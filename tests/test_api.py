@@ -1,4 +1,7 @@
-import pytest
+from pytest import approx
+from sqlalchemy import select
+from app.models import Guess
+
 
 
 def test_health(client):
@@ -18,3 +21,39 @@ def test_today_puzzle_hides_the_answer(client, puzzle_today):
     assert body["clues"] == {"total_rain_mm": 12.3} 
     assert "city_id" not in body          
     assert "Lima" not in response.text
+
+def test_wrong_guess(client,puzzle_today):
+    response=client.post("/puzzle/today/guess",json={"city":"Toronto"})
+    assert response.status_code==201
+    body=response.json()
+    assert body["city"]=="Toronto"
+    assert body["distance_km"]==approx(6203.7,abs=0.1)
+    assert body["direction"]=="S"
+    assert body["correct"] is False
+
+def test_correct_guess(client, puzzle_today):
+    response= client.post("/puzzle/today/guess",json={"city":"Lima"})
+    assert response.status_code== 201
+    body=response.json()
+    assert body["correct"]
+    assert body["distance_km"]==0
+
+def test_unknown_city(client, puzzle_today):
+    response = client.post("/puzzle/today/guess",json={"city": "Atlantis"})
+    assert response.status_code==404
+    assert response.json()["detail"]=="Unknown city"
+
+def test_bad_body(client, puzzle_today):
+    response= client.post("/puzzle/today/guess",json={"town": "Lima"})
+    assert response.status_code== 422
+
+def test_guess_is_saved(client,db,puzzle_today):
+    response=client.post("/puzzle/today/guess",json={"city": "Toronto"})
+    guesses=db.scalars(select(Guess)).all()
+    assert len(guesses)==1
+    assert guesses[0].distance_km==approx(6203.7,abs=0.1)
+
+def test_guess_404_when_no_puzzle(client):
+    response=client.post("/puzzle/today/guess",json={"city": "Lima"})
+    assert response.status_code==404
+    assert response.json()["detail"]=="No puzzle for today"
