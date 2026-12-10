@@ -179,7 +179,9 @@ Task 1.2 details:
 - 2026-12-08, 2.7a ✅ (not committed yet): `app/puzzles.py` `pick_city_for_day(cities, day)` = `cities[day.toordinal() % len(cities)]`, written test-first (3 tests). **40 passed.**
   - Fixed on the way: a test that did the calculation itself and compared it with itself (can't fail) → call the function and compare results; C-style parameters (`arr cities[]`); ignoring the `day` parameter in favour of `date.today()` (untestable).
   - Open think question: what pattern would players notice with `% len(cities)` over CSV order? (Consecutive days walk the list: same region several days in a row, predictable, repeats every 171 days.)
-- 2.7b: `fetch_daily_weather(lat, lon)` (Open-Meteo archive, last full year, with retries).
+- 2.7a committed `22aa1b1`.
+- 2026-12-09, 2.7b ✅ (not committed yet): `app/weather.py` `fetch_daily_weather(lat, lon, year=2025)` with retries (`for` / `try` / `break` / `except TransportError` / `for-else`), `raise_for_status`, a check that `"daily"` is present, returns the daily dict. The Cairo check prints `365 43.9`.
+  - Got lost copying `geocode`: leftover city-lookup lines, `else` lined up with `try` instead of `for`, post-loop code indented inside the loop, `"timzone"` typo (would be silently ignored → GMT). Claude laid out the structure; Claude fixed the flipped import (`from sleep import time` → `import time`).
 - 2.7c: `get_or_create_puzzle(db, day, fetch_weather=...)`, which creates the day's puzzle on first request; the endpoint uses it; tests pass a fake `fetch_weather` (mocking) so they stay offline.
 - 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
 - 2.6b plan: a fixture that adds a few cities + today's puzzle whose answer is NOT city id 1; tests: GET returns clues without the answer; POST wrong guess (distance/direction/correct false); POST correct guess; unknown city → 404; bad body → 422; the guess is saved in the DB.
