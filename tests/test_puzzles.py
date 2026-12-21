@@ -20,3 +20,9 @@ def test_next_day_different_city():
 def test_picks_from_the_list():
     cities=["Toronto","Lima","Montreal"]
     assert pick_city_for_day(cities,date(2026,12,8)) in cities
+
+def test_no_change_list():
+    cities=["Toronto","Lima","Montreal"]
+    original=list(cities)
+    picked=pick_city_for_day(cities,date(2026,12,21))
+    assert original==cities

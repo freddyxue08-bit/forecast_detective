@@ -9,7 +9,7 @@ Tracker kept by Claude (the learning coach). You write the code; this file recor
 - Code review after each task; you fix the issues yourself.
 - Interview "why" quiz at the end of each week.
 
-## Plan (about 7 h/week, 4 weeks)
+## Plan (about 7 h/week; originally 4 weeks, extended 2026-12-21 after finals, no fixed end date)
 - **Week 1, Puzzle engine:** 1.1 repo setup · 1.2 explore Open-Meteo · 1.3 `build_clues()` · 1.4 pytest + fixtures · 1.5 distance/bearing (test-first) · 1.6 city list + loader · 1.7 PR + quiz
 - **Week 2, API + DB:** 2.1 Postgres in Docker · 2.2 SQLAlchemy models · 2.3 Alembic + seed · 2.4 `GET /puzzle/today` · 2.5 `POST .../guess` · 2.6 API tests · 2.7 puzzle generation + mocking
 - **Week 3, Players + frontend:** 3.1 hashing + signup · 3.2 login/JWT · 3.3 streaks/stats · 3.4 leaderboard · 3.5 clues UI + chart · 3.6 guess UI + share
@@ -183,6 +183,14 @@ Task 1.2 details:
 - 2026-12-09, 2.7b ✅ (not committed yet): `app/weather.py` `fetch_daily_weather(lat, lon, year=2025)` with retries (`for` / `try` / `break` / `except TransportError` / `for-else`), `raise_for_status`, a check that `"daily"` is present, returns the daily dict. The Cairo check prints `365 43.9`.
   - Got lost copying `geocode`: leftover city-lookup lines, `else` lined up with `try` instead of `for`, post-loop code indented inside the loop, `"timzone"` typo (would be silently ignored → GMT). Claude laid out the structure; Claude fixed the flipped import (`from sleep import time` → `import time`).
 - 2.7c: `get_or_create_puzzle(db, day, fetch_weather=...)`, which creates the day's puzzle on first request; the endpoint uses it; tests pass a fake `fetch_weather` (mocking) so they stay offline.
+- 2026-12-21: back after finals. **Timeline extended**: no fixed end date, full plan kept (nothing trimmed). 2.7c split into 3 parts:
+  - 2.7c-1: seeded shuffle in `pick_city_for_day` (fixes the same-region-in-a-row pattern) + a test that the input list isn't modified.
+  - 2.7c-2: `get_or_create_puzzle(db, day, fetch_weather)` in `app/puzzles.py`, test-first with a fake `fetch_weather` (mocking).
+  - 2.7c-3: both endpoints use it; rethink the two "404 when no puzzle" tests.
+- 2026-12-21, 2.7c-1 ✅: `random.Random(7).shuffle` on a copy, then the same `%` trick. The 7-day printout is spread out and repeatable. Guard test `test_no_change_list`. **41 passed.**
+  - Fixed on the way: the venv wasn't active (`python` not found); Docker Desktop was off after a reboot (9 `OperationalError`s); a misleading variable name; a guard test that compared the untouched copy with a literal (can't fail) → `assert original == cities`.
+  - Think question answered with help: the old tests survived because they check properties (same/different/in list), not specific cities, and a shuffle is a reordering. "Test behaviour, not implementation."
+- 2.7c-2 plan: test-first in `tests/test_puzzles.py` with the `db` fixture: (1) creates and saves a puzzle when none exists; (2) a second call returns the same puzzle and does NOT fetch weather again (a spy fake that counts calls); (3) an existing puzzle comes back without fetching. Fake = returns the Toronto fixture's `"daily"`. Then `get_or_create_puzzle(db, day, fetch_weather=fetch_daily_weather)` in `app/puzzles.py`: find it → or load cities ordered by id → pick → fetch → `build_clues` → save.
 - 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.
 - 2.6b plan: a fixture that adds a few cities + today's puzzle whose answer is NOT city id 1; tests: GET returns clues without the answer; POST wrong guess (distance/direction/correct false); POST correct guess; unknown city → 404; bad body → 422; the guess is saved in the DB.
 - 2.4b plan was: `scripts/make_dev_puzzle.py` (today's puzzle = Toronto, clues from the fixture), `get_db` dependency, `PuzzleOut` response model (`day` + `clues` only), endpoint with a 404 when there's no puzzle.
