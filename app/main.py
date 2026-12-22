@@ -4,30 +4,30 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.weather import fetch_daily_weather
 from app.geo import distance_km, compass_direction, bearing_deg
 from app.db import get_db
 from app.models import Puzzle, City, Guess
 from app.schemas import PuzzleOut, GuessIn, GuessOut
-
+from app.puzzles import get_or_create_puzzle
 
 app=FastAPI()
 
 @app.get("/health")
 def get_health():
     return {"status":"ok"}
+
+def get_weather_fetcher():
+    return fetch_daily_weather
+
 @app.get("/puzzle/today", response_model=PuzzleOut)
-def get_today_puzzle(db: Session = Depends(get_db)):
-    puzzle = db.scalar(select(Puzzle).where(Puzzle.day == date.today()))
-    if puzzle is None:
-        raise HTTPException(status_code=404, detail="No puzzle for today")
+def get_today_puzzle(db: Session = Depends(get_db), fetch_weather=Depends(get_weather_fetcher)):
+    puzzle=get_or_create_puzzle(db,date.today(),fetch_weather)
     return puzzle
 @app.post("/puzzle/today/guess", response_model=GuessOut, status_code=201)
-def create_guess(guess_in: GuessIn, db: Session = Depends(get_db)):
+def create_guess(guess_in: GuessIn, db: Session = Depends(get_db), fetch_weather=Depends(get_weather_fetcher)):
     # 1. today's puzzle (same as your GET endpoint)
-    puzzle = db.scalar(select(Puzzle).where(Puzzle.day == date.today()))
-    if puzzle is None:
-        raise HTTPException(status_code=404, detail="No puzzle for today")
-
+    puzzle = get_or_create_puzzle(db, date.today(), fetch_weather)
     # 2. the guessed city
     guessed = db.scalar(select(City).where(City.name == guess_in.city))
     if guessed is None:
@@ -45,3 +45,5 @@ def create_guess(guess_in: GuessIn, db: Session = Depends(get_db)):
     # 5. the response
     return GuessOut(city=guessed.name, distance_km=km, direction=direction,
                     correct=(guessed.id == puzzle.city.id))
+
+

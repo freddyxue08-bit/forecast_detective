@@ -2,13 +2,9 @@ import json
 from datetime import date
 
 from sqlalchemy import select
-
+from helpers import calls, fake_weather, add_cities
 from app.models import City, Puzzle
 from app.puzzles import pick_city_for_day, get_or_create_puzzle
-calls=[]
-def add_cities(db):
-    db.add_all([City(name="Toronto", country="Canada", latitude=43.70643, longitude=-79.39864, population=2794356), City(name="Cairo", country="Egypt", latitude=30.06263, longitude=31.24967, population=9606916), City(name="Lima", country="Peru", latitude=-12.04318, longitude=-77.02824, population=7737002)])
-    db.commit()
 
 def test_same_day_same_city():
     cities = ["Toronto", "Lima", "Montreal"]
@@ -33,11 +29,6 @@ def test_no_change_list():
     original=list(cities)
     picked=pick_city_for_day(cities,date(2026,12,21))
     assert original==cities
-
-def fake_weather(latitude,longitude):
-    with open(f"tests/fixtures/toronto_2025.json") as f:
-        calls.append(1)
-        return json.load(f)["daily"]
 
 def test_create_when_none(db):
     calls.clear()

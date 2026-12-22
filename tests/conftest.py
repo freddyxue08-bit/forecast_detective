@@ -5,10 +5,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+from helpers import fake_weather
 from datetime import date
 from app.models import City, Puzzle
 from app.db import Base, get_db
-from app.main import app
+from app.main import app, get_weather_fetcher
 from app import models  # noqa: F401  (registers the tables with Base)
 
 engine = create_engine(os.environ["TEST_DATABASE_URL"])
@@ -27,6 +28,7 @@ def db():
 @pytest.fixture
 def client(db):                                # uses the db fixture above
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_weather_fetcher] = lambda: fake_weather
     yield TestClient(app)
     app.dependency_overrides.clear()           # undo the swap after the test
 
