@@ -2,7 +2,7 @@ from pytest import approx
 from sqlalchemy import select
 from app.models import Guess, Puzzle
 from helpers import calls, add_cities
-
+from app.main import get_weather_fetcher, app
 
 def test_health(client):
     response= client.get("/health")
@@ -63,3 +63,19 @@ def test_guess_is_saved(client,db,puzzle_today):
     guesses=db.scalars(select(Guess)).all()
     assert len(guesses)==1
     assert guesses[0].distance_km==approx(6203.7,abs=0.1)
+
+def test_broken_api(client,db):
+    add_cities(db)
+    app.dependency_overrides[get_weather_fetcher] = lambda: broken_weather
+    response=client.get("/puzzle/today")
+    assert response.status_code==503
+
+def broken_weather(latitude, longitude):
+    raise RuntimeError("down")
+
+def test_guess_ignores_case(client, puzzle_today):
+    response= client.post("/puzzle/today/guess",json={"city":" lima "})
+    assert response.status_code== 201
+    body=response.json()
+    assert body["correct"]
+    assert body["distance_km"]==0
