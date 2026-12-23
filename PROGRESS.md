@@ -207,7 +207,11 @@ Task 1.2 details:
 - 2026-12-23, 3.1a ✅ (not committed yet): `app/security.py` + 4 tests in `tests/test_security.py`, all right on the first review. **50 passed.** Think question still open: why can't you check a login with `hash_password(typed) == saved`?
 - 3.1a committed `2f4ad92`. Think question explained: random salt, so a fresh hash never matches; `verify` reuses the saved salt.
 - 2026-12-23, 3.1b ✅ (not committed yet): `User` model, migration `509b5ed618a1` applied, duplicate-username test. **51 passed.** Fixed on the way: test users without `password_hash` (an empty column raises `IntegrityError` too, so the test could pass for the wrong reason).
-- 3.1c plan: `UserIn` / `UserOut` schemas, `POST /signup` (201; lowercase the username; hash; `IntegrityError` → rollback + 409; short password → 422), 4 tests, target 55.
+- 3.1b committed `9a91d10`.
+- 2026-12-23, 3.1c ✅ (not committed yet): `UserIn` / `UserOut`, `POST /signup` (lowercase username, hashed password, `IntegrityError` → rollback + 409), 4 tests in `tests/test_auth.py`. **55 passed. Task 3.1 ✅.**
+  - Fixed on the way: "valid" test users with passwords under 8 characters; a line without `assert`; a test that hashed its own password instead of checking the saved one; `"key": value` inside a call instead of `key=value`; `db` without `Depends` (FastAPI then expects it in the URL → 422 for everyone); 400 vs. 409.
+  - Think question open: why catch `IntegrityError` instead of checking first whether the name exists?
+- Next, 3.2: login with a JWT (3.2a `POST /login`, 3.2b "who is this?" dependency).
   - Left for later: a correct guess says direction "N" (3.6); `date.today()` uses the server's timezone (4.3); two first requests at once (4.4).
 - 2.7c-2 plan was: test-first in `tests/test_puzzles.py` with the `db` fixture: (1) creates and saves a puzzle when none exists; (2) a second call returns the same puzzle and does NOT fetch weather again (a spy fake that counts calls); (3) an existing puzzle comes back without fetching. Fake = returns the Toronto fixture's `"daily"`. Then `get_or_create_puzzle(db, day, fetch_weather=fetch_daily_weather)` in `app/puzzles.py`: find it → or load cities ordered by id → pick → fetch → `build_clues` → save.
 - 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.

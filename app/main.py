@@ -3,14 +3,16 @@ import httpx
 
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import select, func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.weather import fetch_daily_weather
 from app.geo import distance_km, compass_direction, bearing_deg
 from app.db import get_db
-from app.models import Puzzle, City, Guess
-from app.schemas import PuzzleOut, GuessIn, GuessOut
+from app.models import Puzzle, City, Guess, User
+from app.schemas import PuzzleOut, GuessIn, GuessOut, UserIn, UserOut
 from app.puzzles import get_or_create_puzzle
+from app.security import hash_password
 
 app=FastAPI()
 
@@ -46,6 +48,17 @@ def create_guess(guess_in: GuessIn, db: Session = Depends(get_db), fetch_weather
     # 5. the response
     return GuessOut(city=guessed.name, distance_km=km, direction=direction,
                     correct=(guessed.id == puzzle.city.id))
+
+@app.post("/signup",response_model=UserOut, status_code=201)
+def create_user(user_in:UserIn, db: Session=Depends(get_db)):
+    user=User(username=user_in.username.lower(), password_hash=hash_password(user_in.password))
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409,detail="username exists")
+    return user
 
 def load_today_puzzle(db, fetch_weather):
     try:
