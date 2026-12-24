@@ -1,4 +1,4 @@
-from app.security import hash_password, verify_password
+from app.security import create_token, hash_password, read_token, verify_password
 
 def test_has_not_password():
     assert "banana"!=hash_password("banana")
@@ -15,4 +15,14 @@ def test_same_password_different_hash():
     p1=hash_password("banana")
     p2=hash_password("banana")
     assert p1!=p2
-    
+
+def test_token_returns_user():
+    user=create_token(7,minutes=60)
+    assert read_token(user)==7
+
+def test_refuse_expired_token():
+    user=create_token(5,minutes=-1)
+    assert read_token(user)==None
+
+def test_refuse_nonsense():
+    assert read_token("banana")==None
