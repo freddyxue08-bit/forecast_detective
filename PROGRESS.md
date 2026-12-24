@@ -213,7 +213,9 @@ Task 1.2 details:
   - Think question open: why catch `IntegrityError` instead of checking first whether the name exists?
 - 3.1c committed `de92e22`.
 - 2026-12-23, 3.2a ✅ (not committed yet): PyJWT, `SECRET_KEY` in `.env` (placeholder in `.env.example`), `create_token` / `read_token` in `app/security.py`, 3 tests. **58 passed.** Fixed on the way: key not loaded, `"id"` vs `"sub"` label mismatch, nonsense test that made a real token. Works best in very small steps, one fix at a time. Think question still open: what happens if a player edits the 7 in their token to an 8? (Checked: `read_token` gives `None`.)
-- Next: 3.2b `POST /login` (right password → token; wrong password and unknown user → same 401), then 3.2c "who is this?" dependency + `user_id` on `Guess`.
+- 3.2a committed `9da2c46`.
+- 2026-12-24, 3.2b ✅ (not committed yet): `POST /login` (lowercases the name, `user is None or not verify_password(...)` → the same 401 for both, returns `access_token`), 3 tests in `tests/test_auth.py`. **61 passed.** Pitfalls: `User`/`UserIn` (class) vs `user`/`user_in` (one filled-in object); 7-letter test passwords give 422. Think question still open: why the same message for an unknown user and a wrong password?
+- Next: 3.2c "who is this?" dependency + `user_id` on `Guess` (migration).
   - Left for later: a correct guess says direction "N" (3.6); `date.today()` uses the server's timezone (4.3); two first requests at once (4.4).
 - 2.7c-2 plan was: test-first in `tests/test_puzzles.py` with the `db` fixture: (1) creates and saves a puzzle when none exists; (2) a second call returns the same puzzle and does NOT fetch weather again (a spy fake that counts calls); (3) an existing puzzle comes back without fetching. Fake = returns the Toronto fixture's `"daily"`. Then `get_or_create_puzzle(db, day, fetch_weather=fetch_daily_weather)` in `app/puzzles.py`: find it → or load cities ordered by id → pick → fetch → `build_clues` → save.
 - 2.6b part 2 plan was: POST tests: wrong guess (Toronto → distance/direction to Lima, correct false), correct guess (Lima → correct true), unknown city → 404, bad body → 422, guess saved in the DB.

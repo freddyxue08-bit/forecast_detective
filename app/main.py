@@ -12,7 +12,7 @@ from app.db import get_db
 from app.models import Puzzle, City, Guess, User
 from app.schemas import PuzzleOut, GuessIn, GuessOut, UserIn, UserOut
 from app.puzzles import get_or_create_puzzle
-from app.security import hash_password
+from app.security import hash_password, create_token, verify_password
 
 app=FastAPI()
 
@@ -60,8 +60,16 @@ def create_user(user_in:UserIn, db: Session=Depends(get_db)):
         raise HTTPException(status_code=409,detail="username exists")
     return user
 
+@app.post("/login")
+def login(user_in: UserIn, db: Session=Depends(get_db)):
+    user=db.scalar(select(User).where(User.username==user_in.username.lower()))
+    if user is None or not verify_password(user_in.password,user.password_hash):
+        raise HTTPException(status_code=401, detail="Wrong username or password")
+    return {"access_token": create_token(user.id)}
+
 def load_today_puzzle(db, fetch_weather):
     try:
         return get_or_create_puzzle(db,date.today(),fetch_weather)
     except (RuntimeError, httpx.HTTPStatusError):
         raise HTTPException(status_code=503, detail="API unavailable")
+

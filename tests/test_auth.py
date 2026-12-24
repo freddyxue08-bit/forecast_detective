@@ -23,3 +23,18 @@ def test_name_taken(client,db):
 def test_short_password(client,db):
     response=client.post("/signup",json={"username":"abc","password":"carrots"})
     assert response.status_code==422
+
+def test_login_gives_token(client,db):
+    client.post("/signup",json={"username":"mia","password":"radishes"})
+    response=client.post("/login", json={"username":"MIA", "password":"radishes"})
+    assert response.status_code==200
+    assert "access_token" in response.json()
+
+def test_login_wrong_password(client,db):
+    client.post("/signup",json={"username":"mia","password":"radishes"})
+    response=client.post("/login",json={"username":"mia","password":"bananas1"})
+    assert response.status_code==401
+
+def test_login_unknown_user(client,db):
+    response=client.post("/login",json={"username":"Gary","password":"Neville1"})
+    assert response.status_code==401
