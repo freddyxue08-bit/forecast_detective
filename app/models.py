@@ -41,6 +41,8 @@ class Guess(Base):
 
     city_id: Mapped[int] = mapped_column(ForeignKey("cities.id"))
 
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+
     distance_km: Mapped[float]
 
     direction: Mapped[str] = mapped_column(String(2))
