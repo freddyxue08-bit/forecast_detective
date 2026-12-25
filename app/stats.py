@@ -17,8 +17,8 @@ def current_streak(days_won, today):
 
 def get_days_won(db, user):
     query = (
-        select(Puzzle.id)
-        .join(Guess, Guess.puzzle_id == Puzzle.day)
+        select(Puzzle.day)
+        .join(Guess, Guess.puzzle_id == Puzzle.id)
         .where(Guess.user_id == user.id, Guess.city_id == Puzzle.city_id)
     )
     return set(db.scalars(query))
