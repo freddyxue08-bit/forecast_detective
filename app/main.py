@@ -13,6 +13,7 @@ from app.models import Puzzle, City, Guess, User
 from app.schemas import PuzzleOut, GuessIn, GuessOut, UserIn, UserOut
 from app.puzzles import get_or_create_puzzle
 from app.security import hash_password, create_token, verify_password, read_token
+from app.stats import get_days_won, current_streak
 
 app=FastAPI()
 
@@ -76,6 +77,13 @@ def login(user_in: UserIn, db: Session=Depends(get_db)):
     if user is None or not verify_password(user_in.password,user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong username or password")
     return {"access_token": create_token(user.id)}
+
+@app.get("/me/stats")
+def get_my_stats(user=Depends(get_current_user), db: Session=Depends(get_db)):
+    if user is None:
+        raise HTTPException(status_code=401, detail="Please log in")
+    days_won = get_days_won(db, user)
+    return {"wins": len(days_won), "streak": current_streak(days_won, date.today())}
 
 def load_today_puzzle(db, fetch_weather):
     try:
