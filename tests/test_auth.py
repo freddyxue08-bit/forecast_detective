@@ -1,6 +1,6 @@
 from sqlalchemy import select
 
-from app.models import User
+from app.models import User, Guess
 from app.security import verify_password
 
 def test_valid_user(client,db):
@@ -37,4 +37,29 @@ def test_login_wrong_password(client,db):
 
 def test_login_unknown_user(client,db):
     response=client.post("/login",json={"username":"Gary","password":"Neville1"})
+    assert response.status_code==401
+
+def test_guess_belongs_to_player(client,db,puzzle_today):
+    client.post("/signup",json={"username":"mia","password":"radishes"})
+    login=client.post("/login",json={"username":"mia","password":"radishes"})
+    token=login.json()["access_token"]
+    response=client.post("/puzzle/today/guess",json={"city":"Toronto"},
+                         headers={"Authorization":f"Bearer {token}"})
+    assert response.status_code==201
+    mia=db.scalar(select(User))
+    guess=db.scalar(select(Guess))
+    assert guess.user_id==mia.id
+
+def test_guest_guess_has_no_player(client,db,puzzle_today):
+    # same guess, but no headers. Check for 201, then that the saved guess's user_id is None
+    response=client.post("/puzzle/today/guess",json={"city":"Toronto"})
+    assert response.status_code==201
+    assert db.scalar(select(Guess)).user_id==None
+
+def test_bad_token_refused(client,puzzle_today):
+    # same guess, but the header is "Bearer banana". Check for 401
+    client.post("/signup",json={"username":"mia","password":"radishes"})
+    login=client.post("/login",json={"username":"mia","password":"radishes"})
+    response=client.post("/puzzle/today/guess",json={"city":"Toronto"},
+                            headers={"Authorization":"Bearer banana"})
     assert response.status_code==401

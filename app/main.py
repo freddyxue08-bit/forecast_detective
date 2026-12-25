@@ -1,6 +1,6 @@
 from datetime import date
 import httpx
-
+from fastapi.security import HTTPBearer
 from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
@@ -12,9 +12,19 @@ from app.db import get_db
 from app.models import Puzzle, City, Guess, User
 from app.schemas import PuzzleOut, GuessIn, GuessOut, UserIn, UserOut
 from app.puzzles import get_or_create_puzzle
-from app.security import hash_password, create_token, verify_password
+from app.security import hash_password, create_token, verify_password, read_token
 
 app=FastAPI()
+
+bearer = HTTPBearer(auto_error=False)
+
+def get_current_user(credentials=Depends(bearer), db: Session=Depends(get_db)):
+    if credentials is None:
+        return None
+    user_id = read_token(credentials.credentials)
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Please log in again")
+    return db.get(User, user_id)
 
 @app.get("/health")
 def get_health():
@@ -28,7 +38,7 @@ def get_today_puzzle(db: Session = Depends(get_db), fetch_weather=Depends(get_we
     puzzle=load_today_puzzle(db,fetch_weather)
     return puzzle
 @app.post("/puzzle/today/guess", response_model=GuessOut, status_code=201)
-def create_guess(guess_in: GuessIn, db: Session = Depends(get_db), fetch_weather=Depends(get_weather_fetcher)):
+def create_guess(guess_in: GuessIn, db: Session = Depends(get_db), fetch_weather=Depends(get_weather_fetcher), user=Depends(get_current_user)):
     # 1. today's puzzle (same as your GET endpoint)
     puzzle = load_today_puzzle(db, fetch_weather)
     # 2. the guessed city
@@ -42,7 +52,7 @@ def create_guess(guess_in: GuessIn, db: Session = Depends(get_db), fetch_weather
     direction = compass_direction(bearing_deg(guessed.latitude, guessed.longitude, puzzle.city.latitude,puzzle.city.longitude))
 
     # 4. save the guess
-    db.add(Guess(puzzle_id=puzzle.id, city_id=guessed.id, distance_km=km, direction=direction))
+    db.add(Guess(puzzle_id=puzzle.id, city_id=guessed.id, distance_km=km, direction=direction,user_id=user.id if user else None))
     db.commit()
 
     # 5. the response
