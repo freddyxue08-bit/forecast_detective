@@ -2,6 +2,7 @@ from datetime import date
 import httpx
 from fastapi.security import HTTPBearer
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select, func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -95,3 +96,4 @@ def load_today_puzzle(db, fetch_weather):
     except (RuntimeError, httpx.HTTPStatusError):
         raise HTTPException(status_code=503, detail="API unavailable")
 
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
