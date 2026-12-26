@@ -1,6 +1,6 @@
 from datetime import timedelta
-from sqlalchemy import select
-from app.models import Guess, Puzzle
+from sqlalchemy import func, select
+from app.models import Guess, Puzzle, User
 
 def current_streak(days_won, today):
     day = today
@@ -22,3 +22,17 @@ def get_days_won(db, user):
         .where(Guess.user_id == user.id, Guess.city_id == Puzzle.city_id)
     )
     return set(db.scalars(query))
+
+def get_leaderboard(db):
+    wins=func.count(Guess.puzzle_id.distinct())
+    query= (
+        select(User.username,wins)
+        .select_from(Guess)
+        .join(User,User.id == Guess.user_id)
+        .join(Puzzle, Puzzle.id == Guess.puzzle_id)
+        .where(Guess.city_id==Puzzle.city_id)
+        .group_by(User.username)
+        .order_by(wins.desc(), User.username)
+        .limit(10)
+    )
+    return [{"username": name, "wins": count} for name, count in db.execute(query)]

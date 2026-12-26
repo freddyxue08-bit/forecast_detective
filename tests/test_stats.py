@@ -48,3 +48,4 @@ def test_other_players_win_not_mine(client, puzzle_today):
 def test_stats_need_login(client):
     response=client.get("/me/stats")
     assert response.status_code==401
+

@@ -13,7 +13,7 @@ from app.models import Puzzle, City, Guess, User
 from app.schemas import PuzzleOut, GuessIn, GuessOut, UserIn, UserOut
 from app.puzzles import get_or_create_puzzle
 from app.security import hash_password, create_token, verify_password, read_token
-from app.stats import get_days_won, current_streak
+from app.stats import get_days_won, current_streak, get_leaderboard
 
 app=FastAPI()
 
@@ -84,6 +84,10 @@ def get_my_stats(user=Depends(get_current_user), db: Session=Depends(get_db)):
         raise HTTPException(status_code=401, detail="Please log in")
     days_won = get_days_won(db, user)
     return {"wins": len(days_won), "streak": current_streak(days_won, date.today())}
+
+@app.get("/leaderboard")
+def leaderboard(db: Session=Depends(get_db)):
+    return get_leaderboard(db)
 
 def load_today_puzzle(db, fetch_weather):
     try:
