@@ -15,6 +15,13 @@
     <li>Daylight: <span id="daylight"></span></li>
   </ul>
   <canvas id="chart"></canvas>
+    <form id="guess-form">
+        <input id="city" list="city-list" placeholder="Guess a city" autocomplete="off" required>
+    <datalist id="city-list"></datalist>
+    <button>Guess</button>
+  </form>
+  <p id="message"></p>
+  <ol id="guesses"></ol>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>
 </body>

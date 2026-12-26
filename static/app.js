@@ -23,3 +23,52 @@ function drawChart(temps) {
 }
 
 loadPuzzle();
+async function sendGuess(event) {
+  // 1. stop the page from reloading
+  event.preventDefault();
+  const input = document.getElementById("city");
+  const message = document.getElementById("message");
+
+  // 2. send what they typed
+  const response = await fetch("/puzzle/today/guess", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ city: input.value }),
+  });
+  const result = await response.json();
+
+  // 3. unknown city: show why, then stop
+  if (!response.ok) {
+    message.textContent = result.detail;
+    return;
+  }
+
+  // 4. make a row for this guess
+  const row = document.createElement("li");
+  if (result.correct) {
+    row.textContent = `${result.city}: correct!`;
+    message.textContent = "You got it!";
+  } else {
+    row.textContent = `${result.city}: ${result.distance_km} km away, go ${result.direction}`;
+    message.textContent = "";
+  }
+
+  // 5. add it to the list and empty the box
+  document.getElementById("guesses").append(row);
+  input.value = "";
+}
+
+document.getElementById("guess-form").addEventListener("submit", sendGuess);
+
+async function loadCities() {
+  const response = await fetch("/cities");
+  const names = await response.json();
+  const list = document.getElementById("city_list");
+  for (const name of names) {
+    const option = document.createElement("option");
+    option.value = name;
+    list.append(option);
+  }
+}
+
+loadCities();

@@ -90,6 +90,11 @@ def get_my_stats(user=Depends(get_current_user), db: Session=Depends(get_db)):
 def leaderboard(db: Session=Depends(get_db)):
     return get_leaderboard(db)
 
+@app.get("/cities")
+def cities(db: Session=Depends(get_db)):
+    return db.scalars(select(City.name).order_by(City.name)).all()
+
+
 def load_today_puzzle(db, fetch_weather):
     try:
         return get_or_create_puzzle(db,date.today(),fetch_weather)

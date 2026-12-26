@@ -79,3 +79,8 @@ def test_guess_ignores_case(client, puzzle_today):
     body=response.json()
     assert body["correct"]
     assert body["distance_km"]==0
+
+def test_cities_in_order(client,puzzle_today):
+    response=client.get("/cities")
+    assert response.status_code==200
+    assert response.json()==["Cairo","Lima","Toronto"]
