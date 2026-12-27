@@ -22,6 +22,14 @@ function drawChart(temps) {
   });
 }
 
+const MAX_GUESSES = 6;
+let guessCount = 0;
+
+function endGame() {
+  document.getElementById("city").disabled = true;
+  document.querySelector("#guess-form button").disabled = true;
+}
+
 loadPuzzle();
 async function sendGuess(event) {
   // 1. stop the page from reloading
@@ -42,7 +50,8 @@ async function sendGuess(event) {
     message.textContent = result.detail;
     return;
   }
-
+  guessCount=guessCount+1;
+  
   // 4. make a row for this guess
   const row = document.createElement("li");
   if (result.correct) {
@@ -50,12 +59,19 @@ async function sendGuess(event) {
     message.textContent = "You got it!";
   } else {
     row.textContent = `${result.city}: ${result.distance_km} km away, go ${result.direction}`;
-    message.textContent = "";
+    message.textContent=`${MAX_GUESSES-guessCount} guesses remaining`;
   }
 
   // 5. add it to the list and empty the box
   document.getElementById("guesses").append(row);
   input.value = "";
+    // 6. is the game over?
+  if (result.correct) {
+    endGame();
+  } else if (MAX_GUESSES === guessCount) {
+    message.textContent = "Out of guesses! Come back tomorrow.";
+    endGame();
+  }
 }
 
 document.getElementById("guess-form").addEventListener("submit", sendGuess);
@@ -63,7 +79,7 @@ document.getElementById("guess-form").addEventListener("submit", sendGuess);
 async function loadCities() {
   const response = await fetch("/cities");
   const names = await response.json();
-  const list = document.getElementById("city_list");
+  const list = document.getElementById("city-list");
   for (const name of names) {
     const option = document.createElement("option");
     option.value = name;
